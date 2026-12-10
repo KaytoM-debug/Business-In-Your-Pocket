@@ -192,6 +192,7 @@ export default function App() {
 
   const applySale = async (sale: Transaction, direction: 1 | -1) => {
     const amount = Number(sale.amount);
+        const qty = Number((sale as any).quantity) || 1;
     const customer = customers.find(c => sameName(c.name, sale.title));
     if (customer) {
       const changes = {
@@ -217,7 +218,7 @@ export default function App() {
     }
     const item = inventory.find(i => sameName(i.name, sale.detail));
     if (item) {
-      const changes = { quantity: Math.max(0, item.quantity - direction) };
+      const changes = { quantity: Math.max(0, item.quantity - direction * qty) };
       await storageService.updateInventoryItem(item.id, changes);
       setInventory(
         inventory.map(i => (i.id === item.id ? { ...i, ...changes } : i))
@@ -234,7 +235,16 @@ export default function App() {
     const newest = all.reduce((a, b) =>
       (b.timestamp ?? 0) > (a.timestamp ?? 0) ? b : a
     );
-    if (newest.type === 'sale') await applySale(newest, 1);
+      if (newest.type === 'sale') {
+      const quantity = Number((args[0] as any).quantity) || 1;
+      const withQty = { ...newest, quantity };
+      await storageService.updateTransaction(newest.id, { quantity } as any);
+      setTransactions(prev =>
+        prev.map(t => (t.id === newest.id ? withQty : t))
+      );
+      await applySale(withQty, 1);
+      return;
+    }  if (newest.type === 'sale') await applySale(newest, 1);
   };
 
   const handleDeleteTransaction = async (id: string) => {

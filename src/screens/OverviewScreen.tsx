@@ -38,19 +38,28 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
       </Text>
     </View>
   );
-
+  const monthKey = (d: Date) => d.getFullYear() * 12 + d.getMonth();
+  const thisMonthKey = monthKey(new Date());
+  const profitOfMonth = (key: number) =>
+    transactions
+      .filter(t => monthKey(new Date(t.date)) === key)
+      .reduce((sum, t) => sum + (t.type === 'sale' ? t.amount : -t.amount), 0);
+  const lastProfit = profitOfMonth(thisMonthKey - 1);
+  const profitChange = summary.profit - lastProfit;
+  const profitPercent =
+    lastProfit !== 0 ? (profitChange / Math.abs(lastProfit)) * 100 : 0;
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.balanceCard}>
         <View style={styles.balanceTop}>
           <Text style={styles.balanceLabel}>THIS MONTH'S PROFIT</Text>
-          <Text style={[styles.growth, summary.growthPercentage >= 0 ? {} : styles.growthNegative]}>
-            {summary.growthPercentage >= 0 ? '+' : ''}{summary.growthPercentage.toFixed(1)}%
+          <Text style={[styles.growth, profitChange >= 0 ? {} : styles.growthNegative]}>
+            {profitChange >= 0 ? '+' : '-'} {formatCurrency(Math.abs(profitChange))} ({profitPercent >= 0 ? '+' : ''}{profitPercent.toFixed(1)}%)
           </Text>
         </View>
-        <Text style={styles.balance}>{formatCurrency(summary.profit)}</Text>
+        <Text style={styles.balance} numberOfLines={1} adjustsFontSizeToFit>{formatCurrency(summary.profit)}</Text>
         <Text style={styles.balanceHint}>
-          Compared with {formatCurrency(summary.totalSales * 0.85)} last month
+          Compared with {formatCurrency(lastProfit)} last month
         </Text>
         <View style={styles.chart}>
           {[28, 42, 35, 56, 48, 76, 65].map((height, index) => (

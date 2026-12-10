@@ -18,6 +18,8 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
   const [title, setTitle] = React.useState('');
   const [amount, setAmount] = React.useState('');
   const [detail, setDetail] = React.useState('');
+    const [product, setProduct] = React.useState('');
+  const [quantity, setQuantity] = React.useState('1');
   const [error, setError] = React.useState('');
   const [selectedDate, setSelectedDate] = React.useState(new Date());
 
@@ -48,9 +50,10 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
     onAdd({
       title: title.trim(),
       amount: parseFloat(amount),
-      detail: detail.trim() || new Date().toLocaleDateString(),
+      detail: product.trim() || detail.trim() || new Date().toLocaleDateString(),
       date: formatDate(selectedDate),
-    });
+            quantity: type === 'sale' && product.trim() ? parseInt(quantity, 10) || 1 : undefined,
+    } as any);
     setTitle('');
     setAmount('');
     setDetail('');
@@ -70,7 +73,8 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
 
   React.useEffect(() => {
     if (!visible) {
-      setError('');
+      setError('');      setProduct('');
+      setQuantity('1');
     }
   }, [visible]);
 
@@ -119,6 +123,31 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
                 />
               </View>
             </View>
+                          {type === 'sale' ? (
+                <>
+                  <View style={styles.field}>
+                    <Text style={styles.label}>Product (from Inventory)</Text>
+                    <TextInput
+                      style={styles.textInput}
+                      placeholder="e.g. Tops"
+                      placeholderTextColor="#92989B"
+                      value={product}
+                      onChangeText={setProduct}
+                    />
+                  </View>
+                  <View style={styles.field}>
+                    <Text style={styles.label}>Quantity</Text>
+                    <TextInput
+                      style={styles.textInput}
+                      placeholder="1"
+                      placeholderTextColor="#92989B"
+                      value={quantity}
+                      onChangeText={setQuantity}
+                      keyboardType="number-pad"
+                    />
+                  </View>
+                </>
+              ) : null}
 
             <View style={styles.field}>
               <Text style={styles.label}>Note (Optional)</Text>
