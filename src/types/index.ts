@@ -9,6 +9,7 @@ export interface Transaction {
   type: TransactionType;
   date: string;
   timestamp: number;
+  costPrice?: number;
 }
 
 // Customer Types

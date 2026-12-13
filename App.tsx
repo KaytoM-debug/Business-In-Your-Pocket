@@ -85,6 +85,7 @@ export default function App() {
       amount: data.amount,
       type,
       date: data.date,
+      costPrice: (data as any).costPrice,
       timestamp: Date.now(),
     };
     await storageService.addTransaction(newTransaction);
